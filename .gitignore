@@ -1,0 +1,19 @@
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Node / OS
+node_modules/
+.DS_Store
+
+# Downloaded third-party linguistic datasets (reproducible via `wwl fetch-data`)
+data/*
+!data/ATTRIBUTION.md
+!data/.gitkeep

@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Worth Learning — Offline Linguistic Workbench</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-subtle: rgba(0, 0, 0, 0.035);
+      --border: rgba(0, 0, 0, 0.08);
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --accent: #0071e3;
+      --green: #1f8a3b;
+      --green-bg: rgba(52, 199, 89, 0.14);
+      --blue: #0066cc;
+      --blue-bg: rgba(0, 113, 227, 0.12);
+      --amber: #b25e09;
+      --amber-bg: rgba(255, 159, 10, 0.15);
+      --red: #c9342b;
+      --red-bg: rgba(255, 59, 48, 0.13);
+      --purple: #6e3bc4;
+      --purple-bg: rgba(139, 92, 246, 0.13);
+      --neutral-bg: rgba(0, 0, 0, 0.06);
+      --radius: 18px;
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f0f12;
+        --surface: #1c1c1e;
+        --surface-subtle: rgba(255, 255, 255, 0.055);
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #f5f5f7;
+        --muted: #98989d;
+        --accent: #2997ff;
+        --green: #34c759;
+        --green-bg: rgba(52, 199, 89, 0.18);
+        --blue: #4da3ff;
+        --blue-bg: rgba(41, 151, 255, 0.18);
+        --amber: #ffb340;
+        --amber-bg: rgba(255, 159, 10, 0.18);
+        --red: #ff6961;
+        --red-bg: rgba(255, 69, 58, 0.18);
+        --purple: #bf94ff;
+        --purple-bg: rgba(167, 139, 250, 0.18);
+        --neutral-bg: rgba(255, 255, 255, 0.1);
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--neutral-bg);
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 550;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .profile-label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 15px 22px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      box-shadow: var(--shadow);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .search-input:focus { border-color: var(--text); }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 20px;
+      font-size: 12px;
+    }
+    .quick-pills span { color: var(--muted); margin-right: 4px; }
+    .pill-btn {
+      border: none;
+      background: var(--neutral-bg);
+      color: var(--text);
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .pill-btn:hover { opacity: 0.72; }
+    .pill-btn.active {
+      background: var(--text);
+      color: var(--surface);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-word {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cefr-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--blue-bg);
+      color: var(--blue);
+      letter-spacing: 0.03em;
+    }
+    .hero-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .delta-banner {
+      margin-top: 12px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .delta-banner strong { color: var(--text); }
+
+    .hero-def {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--text);
+      padding: 12px 15px;
+      background: var(--surface-subtle);
+      border-radius: 12px;
+    }
+    .hero-def .pos {
+      font-style: italic;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+    .hero-examples {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+      font-style: italic;
+      display: grid;
+      gap: 4px;
+    }
+    .secondary-senses {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .badge-sm { padding: 3px 9px; font-size: 11.5px; }
+    .badge-learn { background: var(--green-bg); color: var(--green); }
+    .badge-already_core { background: var(--neutral-bg); color: var(--muted); }
+    .badge-recognise { background: var(--blue-bg); color: var(--blue); }
+    .badge-skip { background: var(--red-bg); color: var(--red); }
+    .badge-not_a_word { background: var(--amber-bg); color: var(--amber); }
+    .badge-proper_noun, .badge-domain_term, .badge-number {
+      background: var(--purple-bg); color: var(--purple);
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .worth-num {
+      font-size: 13px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .tag {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tag.highlight {
+      color: var(--green);
+      border-color: rgba(52, 199, 89, 0.3);
+      background: var(--green-bg);
+    }
+    .tag.warn {
+      color: var(--red);
+      border-color: rgba(255, 59, 48, 0.25);
+      background: var(--red-bg);
+    }
+    .tag.info {
+      color: var(--blue);
+      border-color: rgba(0, 113, 227, 0.25);
+      background: var(--blue-bg);
+    }
+
+    .reasons {
+      margin: 14px 0 0;
+      padding: 12px 0 0;
+      border-top: 1px solid var(--border);
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .reasons li::before {
+      content: "•";
+      margin-right: 8px;
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .stage-kicker {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .stage-title {
+      font-size: 15px;
+      font-weight: 650;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .metric-big {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      height: 7px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--neutral-bg);
+      overflow: hidden;
+      margin: 8px 0 6px;
+      position: relative;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--text);
+      transition: width 0.2s ease;
+    }
+    .bar-fill.green { background: var(--green); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.red { background: var(--red); }
+
+    .conc-meter {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .conc-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .conc-dot {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2px solid var(--surface);
+    }
+
+    .kv-list {
+      display: grid;
+      gap: 6px;
+      font-size: 12.5px;
+      margin-top: 10px;
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+    }
+    .kv strong {
+      color: var(--text);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--text); }
+    .chip small { color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+    .syl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .syl-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .syl-chip {
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .syl-chip.stressed {
+      background: var(--text);
+      color: var(--surface);
+      font-weight: 650;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 550;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+    .btn:hover { opacity: 0.85; }
+
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--text); }
+
+    .batch-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .batch-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    select {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    tbody tr:hover { background: var(--surface-subtle); }
+    .num { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .footer-meta {
+      margin-top: 26px;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Word Worth Learning</h1>
+        <p>Offline 5-stage scorer · Word Families · Concreteness · Native Prevalence · CEFR · Irreplaceability</p>
+      </div>
+      <div class="segmented" role="tablist">
+        <button id="tab-single" class="active" type="button">Word Inspector</button>
+        <button id="tab-batch" type="button">Paragraph &amp; Batch Lab</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="profile-label">
+        <span>Learner lens:</span>
+        <div class="segmented" id="profile-toggle">
+          <button data-profile="c1_c2" class="active" type="button">Articulate (C1–C2)</button>
+          <button data-profile="research" type="button">Research &amp; Tech</button>
+          <button data-profile="everyday" type="button">Everyday (B1–B2)</button>
+        </div>
+      </div>
+      <div id="health-pill" class="tag">Loading offline lexicons…</div>
+    </div>
+
+    <!-- SINGLE WORD VIEW -->
+    <section id="view-single">
+      <div class="search-wrap">
+        <input
+          id="word-input"
+          class="search-input"
+          type="text"
+          placeholder="Type any word (e.g. conundrum, serendipity, dowry, perambulate, embassiment)…"
+          autocomplete="off"
+          autofocus
+        />
+      </div>
+
+      <div class="quick-pills">
+        <span>Try:</span>
+        <button class="pill-btn" data-word="conundrum">conundrum</button>
+        <button class="pill-btn" data-word="serendipity">serendipity</button>
+        <button class="pill-btn" data-word="ubiquitous">ubiquitous</button>
+        <button class="pill-btn" data-word="inadvertent">inadvertent</button>
+        <button class="pill-btn" data-word="ephemeral">ephemeral</button>
+        <button class="pill-btn" data-word="tacit">tacit</button>
+        <button class="pill-btn" data-word="dowry">dowry</button>
+        <button class="pill-btn" data-word="mitosis">mitosis</button>
+        <button class="pill-btn" data-word="ameliorate">ameliorate</button>
+        <button class="pill-btn" data-word="perambulate">perambulate</button>
+        <button class="pill-btn" data-word="loquacious">loquacious</button>
+        <button class="pill-btn" data-word="embassiment">embassiment</button>
+        <button class="pill-btn" data-word="epifany">epifany</button>
+      </div>
+
+      <div id="single-result"></div>
+    </section>
+
+    <!-- BATCH / PARAGRAPH LAB VIEW -->
+    <section id="view-batch" class="hidden">
+      <div class="card">
+        <div class="stage-kicker">Extract C1–C2 goldmines from a paragraph or benchmark word list</div>
+        <textarea id="batch-input" placeholder="Paste any essay/podcast transcript paragraph or comma-separated words…"></textarea>
+        <div class="batch-actions">
+          <div id="preset-buttons" class="chip-wrap" style="margin-top:0"></div>
+          <button id="run-batch-btn" class="btn primary" type="button">Evaluate All</button>
+        </div>
+      </div>
+
+      <div id="batch-output"></div>
+    </section>
+
+    <div class="footer-meta">
+      100% open-source &amp; offline: WordNet · wordfreq · SUBTLEX-US · Brysbaert 40k Concreteness · Open CEFR · NGSL/NAWL/AWL · Double Metaphone.
+    </div>
+  </div>
+
+  <script>
+    let currentProfile = 'c1_c2';
+    let currentTab = 'single';
+    let lastWord = 'serendipity';
+    let presetsData = {};
+    let lastBatchData = null;
+    let batchFilter = 'all';
+    let batchSort = 'worth';
+    let debounceTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function speak(word) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(word);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+    }
+
+    function barColorClass(score) {
+      if (score >= 65) return 'green';
+      if (score >= 40) return 'amber';
+      return 'red';
+    }
+
+    async function loadHealthAndPresets() {
+      try {
+        const [hRes, pRes] = await Promise.all([
+          fetch('/api/health'),
+          fetch('/api/presets'),
+        ]);
+        const health = await hRes.json();
+        const lx = health.lexicons || {};
+        $('health-pill').textContent =
+          `Offline · ${(lx.wordnet_lemmas || 0).toLocaleString()} WordNet · ${(lx.concreteness_words || 0).toLocaleString()} Concreteness · ${(lx.cefr_words || 0).toLocaleString()} CEFR`;
+
+        presetsData = await pRes.json();
+        const wrap = $('preset-buttons');
+        wrap.innerHTML = '';
+        Object.entries(presetsData).forEach(([key, suite]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill-btn';
+          btn.textContent = suite.label;
+          btn.title = suite.description;
+          btn.addEventListener('click', () => {
+            if (suite.text) {
+              $('batch-input').value = suite.text;
+              batchFilter = 'learn';
+              batchSort = 'worth';
+              runBatch({ text: suite.text });
+            } else {
+              $('batch-input').value = suite.words.join(', ');
+              batchFilter = 'all';
+              batchSort = 'order';
+              runBatch({ words: suite.words });
+            }
+          });
+          wrap.appendChild(btn);
+        });
+      } catch (err) {
+        $('health-pill').textContent = 'Backend unreachable';
+      }
+    }
+
+    async function evaluateWord(word) {
+      const trimmed = word.trim();
+      if (!trimmed) {
+        $('single-result').innerHTML = '';
+        return;
+      }
+      lastWord = trimmed;
+      try {
+        const res = await fetch(
+          `/api/evaluate?word=${encodeURIComponent(trimmed)}&profile=${encodeURIComponent(currentProfile)}`
+        );
+        const d = await res.json();
+        renderSingleResult(d);
+      } catch (e) {
+        $('single-result').innerHTML = `<div class="card">Error contacting backend: ${esc(e.message)}</div>`;
+      }
+    }
+
+    function inspectWord(word) {
+      switchTab('single');
+      $('word-input').value = word;
+      evaluateWord(word);
+    }
+
+    function renderSingleResult(d) {
+      const badgeClass = `badge-${d.tier}`;
+      const cefrBadge = d.cefr_level ? `<span class="cefr-pill">CEFR ${esc(d.cefr_level)}</span>` : '';
+
+      const tagsHtml = (d.tags || []).map((t) => {
+        const cls = t.includes('Irreplaceable') || t.includes('Abstract')
+          ? 'tag highlight'
+          : (t.includes('Replaceable') || t.includes('Archaic')
+            ? 'tag warn'
+            : (t.includes('CEFR') || t.includes('Academic') ? 'tag info' : 'tag'));
+        return `<span class="${cls}">${esc(t)}</span>`;
+      }).join('');
+
+      const suggestionsHtml = (d.suggestions && d.suggestions.length)
+        ? `<div class="chip-wrap" style="margin-top:12px">
+             <span style="font-size:12px;color:var(--muted);align-self:center;margin-right:4px">Closest phonetic &amp; spelling matches:</span>
+             ${d.suggestions.map((s) => `<button type="button" class="chip" onclick="inspectWord('${esc(s)}')">${esc(s)}</button>`).join('')}
+           </div>`
+        : '';
+
+      const examplesHtml = (d.examples && d.examples.length)
+        ? `<div class="hero-examples">${d.examples.map((ex) => `<div>“${esc(ex)}”</div>`).join('')}</div>`
+        : '';
+
+      const secSensesHtml = (d.secondary_senses && d.secondary_senses.length)
+        ? `<div class="secondary-senses">
+             ${d.secondary_senses.map((s, i) => `<div><strong>${i + 2}.</strong> <span class="pos">${esc(s.pos)}</span>${esc(s.definition)}</div>`).join('')}
+           </div>`
+        : '';
+
+      const antonymsHtml = (d.antonyms && d.antonyms.length)
+        ? `<div class="chip-wrap" style="margin-top:10px">
+             <span style="font-size:12px;color:var(--muted);align-self:center">Opposite:</span>
+             ${d.antonyms.map((a) => `<button type="button" class="chip" onclick="inspectWord('${esc(a)}')">${esc(a)}</button>`).join('')}
+           </div>`
+        : '';
+
+      const defHtml = d.primary_definition
+        ? `<div class="hero-def">
+             <div><span class="pos">${esc(d.primary_pos)}</span>${esc(d.primary_definition)}</div>
+             ${examplesHtml}
+             ${secSensesHtml}
+           </div>`
+        : '';
+
+      // Before vs After comparison banner
+      const legacyZipfStr = d.legacy_zipf != null ? `Zipf ${d.legacy_zipf.toFixed(2)}` : 'N/A';
+      const changed = d.legacy_tier !== d.tier;
+      const deltaHtml = d.token_type !== 'number'
+        ? `<div class="delta-banner">
+             <span>
+               Legacy <code>wordfreq</code>-only: <strong>${esc(d.legacy_tier_label)}</strong> (${legacyZipfStr})
+               &nbsp;→&nbsp;
+               5-Stage Engine: <strong>${esc(d.tier_label)}</strong>${d.token_type === 'word' ? ` (${d.worth_score}/100)` : ''}
+             </span>
+             <span>${changed ? 'Upgraded verdict' : 'Consistent verdict'}</span>
+           </div>`
+        : '';
+
+      const reasonsHtml = (d.reasons && d.reasons.length)
+        ? `<ul class="reasons">${d.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`
+        : '';
+
+      // Stage 1: Word Family
+      const famZipfPct = d.effective_zipf != null ? Math.min(100, Math.max(0, (d.effective_zipf / 7) * 100)) : 0;
+      const famChips = (d.family_members || []).map((m) =>
+        `<button type="button" class="chip" onclick="inspectWord('${esc(m.word)}')">${esc(m.word)}<small>${m.zipf.toFixed(2)}</small></button>`
+      ).join('');
+
+      // Stage 2: Concreteness bar (1.0 -> 5.0)
+      const concPct = d.concreteness != null ? Math.min(100, Math.max(0, ((d.concreteness - 1.0) / 4.0) * 100)) : null;
+      const concMeterHtml = concPct != null
+        ? `<div class="conc-meter">
+             <div class="kv">
+               <span>Abstractness / Concreteness</span>
+               <strong>${d.concreteness.toFixed(2)} / 5 · ${esc(d.concreteness_label)}</strong>
+             </div>
+             <div class="bar-track" style="overflow:visible;margin-top:8px">
+               <div class="conc-dot" style="left:${concPct}%"></div>
+             </div>
+             <div class="conc-scale">
+               <span>1 · Abstract / Portable</span>
+               <span>3 · Balanced</span>
+               <span>5 · Concrete / Physical</span>
+             </div>
+           </div>`
+        : '';
+
+      // Stage 4: Irreplaceability
+      const altsHtml = (d.simpler_alternatives && d.simpler_alternatives.length)
+        ? `<div class="chip-wrap">
+             <span style="font-size:12px;color:var(--muted);align-self:center">Simpler swap:</span>
+             ${d.simpler_alternatives.map((a) =>
+               `<button type="button" class="chip" onclick="inspectWord('${esc(a.word)}')">${esc(a.word)}<small>Zipf ${a.zipf.toFixed(2)}</small></button>`
+             ).join('')}
+           </div>`
+        : '';
+
+      const peersHtml = (d.synset_peers && d.synset_peers.length)
+        ? `<div class="kv"><span>Synset peers</span><strong>${esc(d.synset_peers.join(', '))}</strong></div>`
+        : `<div class="kv"><span>Synset peers</span><strong>None (singleton concept)</strong></div>`;
+
+      // Syllables
+      const parts = d.split ? d.split.split('-').filter(Boolean) : [d.lower];
+      const canStress = d.stress > 0 && parts.length === d.syllables;
+      const sylHtml = d.syllables > 0
+        ? `<div class="stage-card">
+             <div class="stage-kicker">Pronunciation &amp; Syllables</div>
+             <div class="syl-row">
+               <div class="syl-chips">
+                 ${parts.map((p, idx) => `<span class="syl-chip ${canStress && idx + 1 === d.stress ? 'stressed' : ''}">${esc(p)}</span>`).join('<span style="color:var(--muted)">·</span>')}
+                 <span style="font-size:12.5px;color:var(--muted);margin-left:8px">${d.syllables} ${d.syllables === 1 ? 'syllable' : 'syllables'}${d.stress > 0 ? ` · stress #${d.stress}` : ''}</span>
+               </div>
+               <button type="button" class="btn" onclick="speak('${esc(d.original)}')">Listen</button>
+             </div>
+           </div>`
+        : '';
+
+      const stageCards = d.token_type === 'word'
+        ? `<div class="grid-2">
+             <div class="stage-card">
+               <div class="stage-kicker">Stage 1 · Root &amp; Word Family</div>
+               <div class="stage-title">
+                 <span>Effective Family Zipf</span>
+                 <span class="metric-big">${d.effective_zipf != null ? d.effective_zipf.toFixed(2) : '—'}<span style="font-size:12px;color:var(--muted);font-weight:500"> / 7</span></span>
+               </div>
+               <div class="bar-track"><div class="bar-fill" style="width:${famZipfPct}%"></div></div>
+               <div class="kv-list">
+                 <div class="kv"><span>Exact word (${esc(d.lower)})</span><strong>${d.exact_zipf != null ? d.exact_zipf.toFixed(2) : '—'}</strong></div>
+                 <div class="kv"><span>Primary root (${esc(d.lemma)})</span><strong>${d.lemma_zipf != null ? d.lemma_zipf.toFixed(2) : '—'}</strong></div>
+                 <div class="kv"><span>Combined family Zipf</span><strong>${d.family_zipf != null ? d.family_zipf.toFixed(2) : '—'}</strong></div>
+               </div>
+               ${famChips ? `<div class="chip-wrap">${famChips}</div>` : ''}
+             </div>
+
+             <div class="stage-card">
+               <div class="stage-kicker">Stage 4 · Irreplaceability / Compression</div>
+               <div class="stage-title">
+                 <span>${esc(d.irreplaceability_label)}</span>
+                 <span class="metric-big">${d.irreplaceability_score}<span style="font-size:12px;color:var(--muted);font-weight:500"> / 100</span></span>
+               </div>
+               <div class="bar-track"><div class="bar-fill ${barColorClass(d.irreplaceability_score)}" style="width:${d.irreplaceability_score}%"></div></div>
+               <div style="font-size:12.5px;color:var(--muted);margin-top:6px">${esc(d.irreplaceability_reason)}</div>
+               <div class="kv-list">
+                 ${peersHtml}
+               </div>
+               ${altsHtml}
+             </div>
+
+             <div class="stage-card">
+               <div class="stage-kicker">Stage 2 · Living Usage, Familiarity &amp; Abstractness</div>
+               <div class="stage-title">
+                 <span>Living Discourse Score</span>
+                 <span class="metric-big">${d.living_score}<span style="font-size:12px;color:var(--muted);font-weight:500"> / 100</span></span>
+               </div>
+               <div class="bar-track"><div class="bar-fill ${barColorClass(d.living_score)}" style="width:${d.living_score}%"></div></div>
+               <div class="kv-list">
+                 <div class="kv"><span>Native-speaker familiarity</span><strong>${d.native_known_pct != null ? `${d.native_known_pct.toFixed(0)}% know this word` : 'Not in 40k norm'}</strong></div>
+                 <div class="kv"><span>SUBTLEX films (of 8,388)</span><strong>${d.family_best_cd_count} (${d.family_best_cd_pct}%${d.family_best_cd_word && d.family_best_cd_word !== d.lower ? ` via ${esc(d.family_best_cd_word)}` : ''})</strong></div>
+                 <div class="kv"><span>Register / Domain</span><strong>${d.topic_domains && d.topic_domains.length ? esc(d.topic_domains.join(', ')) : esc(d.register_status.replace(/_/g, ' '))}</strong></div>
+               </div>
+               ${concMeterHtml}
+             </div>
+
+             <div class="stage-card">
+               <div class="stage-kicker">Stage 3 · Curated Discourse &amp; CEFR Anchors</div>
+               <div class="stage-title">
+                 <span>${esc(d.estimated_band)}</span>
+               </div>
+               <div class="kv-list">
+                 <div class="kv"><span>Open CEFR Level</span><strong>${d.cefr_level ? esc(d.cefr_level) : 'Not listed'}</strong></div>
+                 <div class="kv"><span>NGSL Core Everyday</span><strong>${d.in_ngsl ? (d.ngsl_rank ? `Yes (rank #${d.ngsl_rank})` : 'Yes') : 'No'}</strong></div>
+                 <div class="kv"><span>NGSL Spoken Core</span><strong>${d.in_ngsl_spoken ? 'Yes' : 'No'}</strong></div>
+                 <div class="kv"><span>Coxhead AWL (Academic)</span><strong>${d.in_awl ? `Yes (Sublist ${d.awl_sublist})` : 'No'}</strong></div>
+                 <div class="kv"><span>New Academic (NAWL)</span><strong>${d.in_nawl ? 'Yes' : 'No'}</strong></div>
+                 <div class="kv"><span>WordNet semantic group</span><strong>${esc(d.lexname || '—')}</strong></div>
+               </div>
+             </div>
+           </div>`
+        : '';
+
+      $('single-result').innerHTML = `
+        <div class="card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-word">${esc(d.original)} ${cefrBadge}</div>
+              <div class="hero-sub">${esc(d.verdict_headline)}</div>
+            </div>
+            <div class="score-pill">
+              ${d.token_type === 'word' ? `<span class="worth-num">Score ${d.worth_score}/100</span>` : ''}
+              <span class="badge ${badgeClass}">${esc(d.tier_label)}</span>
+            </div>
+          </div>
+          ${deltaHtml}
+          ${defHtml}
+          ${antonymsHtml}
+          ${tagsHtml ? `<div class="tag-row">${tagsHtml}</div>` : ''}
+          ${suggestionsHtml}
+          ${reasonsHtml}
+        </div>
+        ${stageCards}
+        ${sylHtml}
+      `;
+    }
+
+    async function runBatch(overridePayload = null) {
+      const payload = { profile: currentProfile };
+      if (overridePayload) {
+        Object.assign(payload, overridePayload);
+      } else {
+        const raw = $('batch-input').value.trim();
+        if (!raw) return;
+        if (raw.includes(',') || raw.includes('\n')) {
+          const split = raw.split(/[,\n]+/).map((s) => s.trim()).filter(Boolean);
+          if (split.every((s) => !s.includes(' '))) {
+            payload.words = split;
+          } else {
+            payload.text = raw;
+          }
+        } else {
+          payload.text = raw;
+        }
+      }
+
+      $('batch-output').innerHTML = '<div class="card">Evaluating…</div>';
+      try {
+        const res = await fetch('/api/batch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        lastBatchData = await res.json();
+        renderBatchResults();
+      } catch (e) {
+        $('batch-output').innerHTML = `<div class="card">Batch error: ${esc(e.message)}</div>`;
+      }
+    }
+
+    function setBatchFilter(f) {
+      batchFilter = f;
+      renderBatchResults();
+    }
+
+    function setBatchSort(s) {
+      batchSort = s;
+      renderBatchResults();
+    }
+
+    function renderBatchResults() {
+      if (!lastBatchData) return;
+      const all = lastBatchData.results || [];
+      const counts = {
+        all: all.length,
+        learn: all.filter((r) => r.tier === 'learn').length,
+        recognise: all.filter((r) => r.tier === 'recognise').length,
+        skip: all.filter((r) => r.tier === 'skip').length,
+        already_core: all.filter((r) => r.tier === 'already_core').length,
+        edges: all.filter((r) => ['not_a_word', 'proper_noun', 'domain_term', 'number'].includes(r.tier)).length,
+      };
+
+      let filtered = all.filter((r) => {
+        if (batchFilter === 'all') return true;
+        if (batchFilter === 'edges') return ['not_a_word', 'proper_noun', 'domain_term', 'number'].includes(r.tier);
+        return r.tier === batchFilter;
+      });
+
+      filtered = [...filtered];
+      if (batchSort === 'worth') filtered.sort((a, b) => (b.worth_score || 0) - (a.worth_score || 0));
+      else if (batchSort === 'irrep') filtered.sort((a, b) => (b.irreplaceability_score || 0) - (a.irreplaceability_score || 0));
+      else if (batchSort === 'zipf') filtered.sort((a, b) => (b.effective_zipf || 0) - (a.effective_zipf || 0));
+
+      const filterMeta = [
+        ['all', `All (${counts.all})`],
+        ['learn', `Learn (${counts.learn})`],
+        ['recognise', `Recognise (${counts.recognise})`],
+        ['skip', `Skip (${counts.skip})`],
+        ['already_core', `Already Core (${counts.already_core})`],
+        ['edges', `Edge Cases (${counts.edges})`],
+      ].filter(([k]) => k === 'all' || counts[k] > 0);
+
+      const filterHtml = filterMeta.map(([k, label]) =>
+        `<button type="button" class="pill-btn ${batchFilter === k ? 'active' : ''}" onclick="setBatchFilter('${k}')">${label}</button>`
+      ).join('');
+
+      const rows = filtered.map((r) => {
+        const fz = r.effective_zipf != null ? r.effective_zipf.toFixed(2) : '—';
+        const conc = r.concreteness != null ? `${r.concreteness.toFixed(1)}` : '—';
+        const knw = r.native_known_pct != null ? `${Math.round(r.native_known_pct)}%` : '—';
+        let detail = r.verdict_headline;
+        if (r.suggestions && r.suggestions.length) {
+          detail = `Did you mean: ${r.suggestions.slice(0, 3).join(', ')}?`;
+        } else if (r.simpler_alternatives && r.simpler_alternatives.length) {
+          detail += ` (alt: ${r.simpler_alternatives[0].word})`;
+        }
+        return `
+          <tr onclick="inspectWord('${esc(r.original)}')">
+            <td>
+              <strong>${esc(r.original)}</strong>
+              ${r.cefr_level ? `<span class="cefr-pill" style="margin-left:5px;padding:1px 6px;font-size:10px">${esc(r.cefr_level)}</span>` : ''}
+              ${r.lemma && r.lemma !== r.lower ? `<div style="font-size:11px;color:var(--muted)">root: ${esc(r.lemma)}</div>` : ''}
+            </td>
+            <td>
+              <span class="badge badge-sm badge-${esc(r.tier)}">${esc(r.tier_label)}</span>
+              ${r.legacy_tier !== r.tier ? `<div style="font-size:10.5px;color:var(--muted);margin-top:2px">was ${esc(r.legacy_tier_label)}</div>` : ''}
+            </td>
+            <td class="num"><strong>${r.worth_score}</strong></td>
+            <td class="num">${fz}</td>
+            <td class="num">${conc} <span style="color:var(--muted)">/ ${knw}</span></td>
+            <td class="num">${r.token_type === 'word' ? `${r.irreplaceability_score} · ${esc(r.irreplaceability_label)}` : '—'}</td>
+            <td style="color:var(--muted);font-size:12px">${esc(detail)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      $('batch-output').innerHTML = `
+        <div class="card" style="overflow-x:auto">
+          <div class="batch-controls">
+            <div class="filter-strip">${filterHtml}</div>
+            <select onchange="setBatchSort(this.value)" aria-label="Sort results">
+              <option value="worth" ${batchSort === 'worth' ? 'selected' : ''}>Sort: Worth Score ↓</option>
+              <option value="irrep" ${batchSort === 'irrep' ? 'selected' : ''}>Sort: Irreplaceability ↓</option>
+              <option value="zipf" ${batchSort === 'zipf' ? 'selected' : ''}>Sort: Family Zipf ↓</option>
+              <option value="order" ${batchSort === 'order' ? 'selected' : ''}>Sort: Input Order</option>
+            </select>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Word</th>
+                <th>Verdict</th>
+                <th>Score</th>
+                <th>Fam Zipf</th>
+                <th>Conc / Known</th>
+                <th>Irreplaceability</th>
+                <th>Why</th>
+              </tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">No words match this filter.</td></tr>'}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      $('tab-single').classList.toggle('active', tab === 'single');
+      $('tab-batch').classList.toggle('active', tab === 'batch');
+      $('view-single').classList.toggle('hidden', tab !== 'single');
+      $('view-batch').classList.toggle('hidden', tab !== 'batch');
+    }
+
+    $('tab-single').addEventListener('click', () => switchTab('single'));
+    $('tab-batch').addEventListener('click', () => {
+      switchTab('batch');
+      if (!$('batch-input').value.trim() && presetsData.essay_excerpt) {
+        $('batch-input').value = presetsData.essay_excerpt.text;
+        batchFilter = 'learn';
+        batchSort = 'worth';
+        runBatch({ text: presetsData.essay_excerpt.text });
+      }
+    });
+
+    $('profile-toggle').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-profile]');
+      if (!btn) return;
+      currentProfile = btn.dataset.profile;
+      $('profile-toggle').querySelectorAll('button').forEach((b) =>
+        b.classList.toggle('active', b === btn)
+      );
+      if (currentTab === 'single' && lastWord) {
+        evaluateWord(lastWord);
+      } else if (currentTab === 'batch' && $('batch-input').value.trim()) {
+        runBatch();
+      }
+    });
+
+    $('word-input').addEventListener('input', (e) => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => evaluateWord(e.target.value), 150);
+    });
+
+    document.querySelectorAll('.quick-pills .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => inspectWord(btn.dataset.word));
+    });
+
+    $('run-batch-btn').addEventListener('click', () => {
+      batchFilter = 'all';
+      runBatch();
+    });
+
+    loadHealthAndPresets();
+    $('word-input').value = lastWord;
+    evaluateWord(lastWord);
+  </script>
+</body>
+</html>

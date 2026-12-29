@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "word-worth-learning"
+version = "0.3.0"
+description = "100% offline, open-source 5-stage linguistic engine that determines whether an English word is actually worth learning."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Geronimo Basso" }]
+requires-python = ">=3.10"
+keywords = [
+    "nlp",
+    "linguistics",
+    "english",
+    "vocabulary",
+    "cefr",
+    "wordnet",
+    "language-learning",
+    "wordfreq",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Education",
+    "Topic :: Text Processing :: Linguistic",
+]
+dependencies = [
+    "wordfreq>=3.1.1",
+    "lemminflect>=0.2.3",
+    "simplemma>=2.0.0",
+    "nltk>=3.9.0",
+    "rapidfuzz>=3.9.0",
+    "jellyfish>=1.1.0",
+    "pronouncing>=0.3.0",
+    "pyphen>=0.19.0",
+    "syllables>=1.1.5",
+]
+
+[project.optional-dependencies]
+server = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+]
+all = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+wwl = "word_worth_learning.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Geronimo-Basso/word-worth-learning-v2"
+Repository = "https://github.com/Geronimo-Basso/word-worth-learning-v2"
+Issues = "https://github.com/Geronimo-Basso/word-worth-learning-v2/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+word_worth_learning = ["web/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

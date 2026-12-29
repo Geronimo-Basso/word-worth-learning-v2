@@ -1,0 +1,29 @@
+{
+  "concreteness": {
+    "abstractMax": 2.75,
+    "concreteSpecialistMin": 3.25
+  },
+  "nativeFamiliarity": {
+    "livingMinPct": 85.0,
+    "boostMinPct": 80.0
+  },
+  "irreplaceability": {
+    "learnMinScore": 60,
+    "academicLearnMinScore": 45
+  },
+  "profiles": {
+    "everyday": {
+      "learnMinZipf": 4.0,
+      "recogniseMinZipf": 2.8
+    },
+    "c1_c2": {
+      "alreadyCoreNgslMinZipf": 4.4,
+      "alreadyCoreAnyMinZipf": 4.85,
+      "minLivingZipf": 2.55,
+      "rareSkipMaxZipf": 2.25
+    },
+    "research": {
+      "minLivingZipf": 2.35
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "learnMinZipf": 4.5,
+  "recogniseMinZipf": 3.0,
+  "zipfScale": {
+    "min": 1.0,
+    "max": 7.0,
+    "source": "wordfreq (en, corpus through 2021)"
+  }
+}
